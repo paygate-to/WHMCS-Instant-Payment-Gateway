@@ -5,13 +5,14 @@
   "license": "GPL-3.0",
   "category": "payments",
   "description": {
-    "name": "paygatedottocustom",
+    "name": "PayGate.to Card Custom",
     "tagline": "Instant Approval Payment Gateway with Instant Payouts (custom provider mode)",
-    "long": "Instant Approval High Risk Merchant Gateway with instant payouts to your USDC POLYGON wallet using custom provider you insert",
+    "long": "Instant Approval High Risk Merchant Gateway with instant payouts to your USDC POLYGON wallet using the providers you select from the live provider list",
     "features": [
       "Accept all major credit and debit cards including Visa and Mastercard directly on your site",
       "Instant Approval",
       "Instant payouts to your USDC Polygon wallet",
+      "Pick one or more providers from the live provider list, with their status and minimums",
       "ZERO Chargebacks all payments are final."
     ]
   },
@@ -20,7 +21,7 @@
   },
   "support": {
     "homepage": "https:\/\/paygate.to\/",
-    "docs_url": "https:\/\/paygate.to\/"
+    "docs_url": "https:\/\/paygate.to\/instant-payment-gateway\/whmcs\/"
   },
   "authors": [
     {

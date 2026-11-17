@@ -47,7 +47,7 @@ if (!function_exists('paygatedotto_api_host')) {
 function paygatedottohosted_MetaData()
 {
     return array(
-        'DisplayName' => 'paygatedottohosted',
+        'DisplayName' => 'PayGate.to Card Hosted',
         'DisableLocalCreditCardInput' => true,
     );
 }
@@ -57,15 +57,15 @@ function paygatedottohosted_config()
     return array(
         'FriendlyName' => array(
             'Type' => 'System',
-            'Value' => 'paygatedottohosted',
+            'Value' => 'Credit / Debit Card',
         ),
         'description' => array(
             'FriendlyName' => 'Description',
             'Type' => 'textarea',
             'Rows' => '3',
             'Cols' => '25',
-            'Default' => 'Pay using Credit/debit card (including MasterCard, Visa, and Apple Pay).',
-            'Description' => 'This controls the description which the user sees during checkout.',
+            'Default' => 'Pay securely with your debit or credit card.',
+            'Description' => 'Shown to the client on the invoice, above the Pay Now button.',
         ),
         'custom_domain' => array(
             'FriendlyName' => 'Custom Domain',
@@ -82,7 +82,7 @@ function paygatedottohosted_config()
         'wallet_address' => array(
             'FriendlyName' => 'USDC Polygon Wallet Address',
             'Type' => 'text',
-            'Description' => 'Insert your USDC (Polygon) wallet address to receive instant payouts. Payouts maybe sent in ETH or USDC or USDT (Polygon or BEP-20) or POL native token. Same wallet should work to receive all. Make sure you use a self-custodial wallet to receive payouts.',
+            'Description' => 'Insert your USDC (Polygon) wallet address to receive instant payouts. Payouts may be sent in ETH or USDC or USDT (Polygon or BEP-20) or POL native token. Same wallet should work to receive all. Make sure you use a self-custodial wallet to receive payouts.',
         ),
         'tolerance_percentage' => array(
             'FriendlyName' => 'Fees Tolerance',
@@ -154,20 +154,13 @@ return "Error: Payment could not be processed, please try again (wallet address 
 	
         $paymentUrl = 'https://' . $customDomain . '/pay.php?address=' . $paygatedotto_paygatedottohostedio_gen_addressIn . '&amount=' . $paygatedotto_paygatedottohostedio_final_total . '&email=' . urlencode($email) . '&currency=' . $paygatedotto_paygatedottohostedio_currency;
 
-        // Properly encode attributes for HTML output
-        return '<a href="' . $paymentUrl . '" class="btn btn-primary" rel="noreferrer">' . $params['langpaynow'] . '</a>';
+        return paygatedotto_description_html('paygatedottohosted') . paygatedotto_pay_button($paymentUrl, $params['langpaynow']);
 }
 
 function paygatedottohosted_activate()
 {
     // You can customize activation logic if needed
     return array('status' => 'success', 'description' => 'paygatedottohosted gateway activated successfully.');
-}
-
-function paygatedottohosted_deactivate()
-{
-    // You can customize deactivation logic if needed
-    return array('status' => 'success', 'description' => 'paygatedottohosted gateway deactivated successfully.');
 }
 
 function paygatedottohosted_upgrade($vars)

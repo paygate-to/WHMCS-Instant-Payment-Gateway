@@ -5,7 +5,7 @@
   "license": "GPL-3.0",
   "category": "payments",
   "description": {
-    "name": "paygatedottohosted",
+    "name": "PayGate.to Card Hosted",
     "tagline": "Credit Cards - Debit Cards - SEPA Bank Transfer Hosted Mode (paygate.to)",
     "long": "Instant approval High Risk Merchant Gateway with instant payouts to your USDC Polygon wallet. Multi-Providers credit card hosted payment gateway with automatic customer geo location detection for highest conversion and maximum security.",
     "features": [
@@ -20,7 +20,7 @@
   },
   "support": {
     "homepage": "https:\/\/paygate.to\/",
-    "docs_url": "https:\/\/paygate.to\/"
+    "docs_url": "https:\/\/paygate.to\/instant-payment-gateway\/whmcs\/"
   },
   "authors": [
     {

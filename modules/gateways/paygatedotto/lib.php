@@ -155,3 +155,42 @@ function paygatedotto_cb_fail($status, $message)
     echo $message;
     exit;
 }
+
+/**
+ * The payment button as a small GET form instead of a link, so the page WHMCS shows after
+ * checkout ("Please wait while you are redirected...") sends the client straight to the
+ * payment page. The query values are passed through exactly as they are in $url.
+ */
+function paygatedotto_pay_button($url, $label, $class = 'btn btn-primary')
+{
+    $parts = explode('?', $url, 2);
+    $html = '<form method="get" action="' . htmlspecialchars($parts[0], ENT_QUOTES) . '" rel="noreferrer" style="display:inline;">';
+    if (isset($parts[1]) && $parts[1] !== '') {
+        foreach (explode('&', $parts[1]) as $pair) {
+            $kv = explode('=', $pair, 2);
+            $html .= '<input type="hidden" name="' . htmlspecialchars(rawurldecode($kv[0]), ENT_QUOTES) . '" value="' . htmlspecialchars(isset($kv[1]) ? rawurldecode($kv[1]) : '', ENT_QUOTES) . '">';
+        }
+    }
+    return $html . '<button type="submit" class="' . htmlspecialchars($class, ENT_QUOTES) . '">' . htmlspecialchars($label, ENT_QUOTES) . '</button></form>';
+}
+
+/**
+ * The gateway's Description setting as a paragraph for the invoice. In _link() WHMCS puts the
+ * invoice description ("Company - Invoice #123") in $params['description'], over the gateway's
+ * own Description setting, so the setting is read here instead.
+ */
+function paygatedotto_description_html($gatewayModuleName)
+{
+    $value = '';
+    try {
+        if (class_exists('\WHMCS\Module\GatewaySetting')) {
+            $all = \WHMCS\Module\GatewaySetting::getForGateway($gatewayModuleName);
+            $value = isset($all['description']) ? trim((string) $all['description']) : '';
+        } else {
+            $value = trim((string) \WHMCS\Database\Capsule::table('tblpaymentgateways')->where('gateway', $gatewayModuleName)->where('setting', 'description')->value('value'));
+        }
+    } catch (\Exception $e) {
+        $value = '';
+    }
+    return $value === '' ? '' : '<p>' . htmlspecialchars($value, ENT_QUOTES) . '</p>';
+}
