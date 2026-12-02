@@ -30,16 +30,51 @@ if (!function_exists('paygatedotto_http_get')) {
     }
 }
 
+if (!function_exists('paygatedotto_clean_host')) {
+    /** A domain setting reduced to a lowercase host ('' when empty or not a valid host name). */
+    function paygatedotto_clean_host($value)
+    {
+        $host = strtolower(trim((string) $value));
+        $host = (string) preg_replace('#^[a-z][a-z0-9+.-]*://#', '', $host);
+        $host = rtrim((string) strtok($host . '/', '/'), '.');
+        return preg_match('/^([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$/', $host) ? $host : '';
+    }
+}
+
+if (!function_exists('paygatedotto_is_paygate_host')) {
+    /** Whether a host belongs to PayGate itself (paygate.to / paygate.sbs and their subdomains). */
+    function paygatedotto_is_paygate_host($host)
+    {
+        return $host === 'paygate.to' || $host === 'paygate.sbs' || (bool) preg_match('/\.paygate\.(to|sbs)$/', $host);
+    }
+}
+
+if (!function_exists('paygatedotto_checkout_host')) {
+    /**
+     * Your own checkout domain (Custom Domain). PayGate addresses such as checkout.paygate.to
+     * no longer accept store traffic and are never used: '' means not set up.
+     */
+    function paygatedotto_checkout_host($params)
+    {
+        $host = paygatedotto_clean_host(isset($params['custom_domain']) ? $params['custom_domain'] : '');
+        return paygatedotto_is_paygate_host($host) ? '' : $host;
+    }
+}
+
 if (!function_exists('paygatedotto_api_host')) {
     /**
-     * Host for server-to-server API calls: the "API Domain" setting (your dedicated
-     * PayGate API endpoint) when it is set, otherwise the Custom Domain, as before.
+     * Host for server-to-server API calls: the "API Domain" setting (your dedicated PayGate
+     * API endpoint api-….paygate.to, or your own API domain), otherwise your own Custom Domain.
+     * The shared api.paygate.to no longer accepts store traffic and is never used: '' means not set up.
      */
     function paygatedotto_api_host($params)
     {
-        $host = isset($params['api_domain']) ? rtrim(str_replace(array('https://', 'http://'), '', trim((string) $params['api_domain'])), '/') : '';
-        if ($host === '' || !preg_match('/^[A-Za-z0-9.-]+$/', $host)) {
-            $host = isset($params['custom_domain']) ? rtrim(str_replace(array('https://', 'http://'), '', trim((string) $params['custom_domain'])), '/') : '';
+        $host = paygatedotto_clean_host(isset($params['api_domain']) ? $params['api_domain'] : '');
+        if (preg_match('/^api-(?:[a-z0-9]{1,34}-)?[0-9a-f]{24}\.paygate\.to$/', $host)) {
+            return $host;
+        }
+        if ($host === '' || paygatedotto_is_paygate_host($host)) {
+            return paygatedotto_checkout_host($params);
         }
         return $host;
     }

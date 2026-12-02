@@ -29,16 +29,51 @@ if (!function_exists('paygatedotto_http_get')) {
     }
 }
 
+if (!function_exists('paygatedotto_clean_host')) {
+    /** A domain setting reduced to a lowercase host ('' when empty or not a valid host name). */
+    function paygatedotto_clean_host($value)
+    {
+        $host = strtolower(trim((string) $value));
+        $host = (string) preg_replace('#^[a-z][a-z0-9+.-]*://#', '', $host);
+        $host = rtrim((string) strtok($host . '/', '/'), '.');
+        return preg_match('/^([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$/', $host) ? $host : '';
+    }
+}
+
+if (!function_exists('paygatedotto_is_paygate_host')) {
+    /** Whether a host belongs to PayGate itself (paygate.to / paygate.sbs and their subdomains). */
+    function paygatedotto_is_paygate_host($host)
+    {
+        return $host === 'paygate.to' || $host === 'paygate.sbs' || (bool) preg_match('/\.paygate\.(to|sbs)$/', $host);
+    }
+}
+
+if (!function_exists('paygatedotto_checkout_host')) {
+    /**
+     * Your own checkout domain (Custom Domain). PayGate addresses such as checkout.paygate.to
+     * no longer accept store traffic and are never used: '' means not set up.
+     */
+    function paygatedotto_checkout_host($params)
+    {
+        $host = paygatedotto_clean_host(isset($params['custom_domain']) ? $params['custom_domain'] : '');
+        return paygatedotto_is_paygate_host($host) ? '' : $host;
+    }
+}
+
 if (!function_exists('paygatedotto_api_host')) {
     /**
-     * Host for server-to-server API calls: the "API Domain" setting (your dedicated
-     * PayGate API endpoint) when it is set, otherwise the Custom Domain, as before.
+     * Host for server-to-server API calls: the "API Domain" setting (your dedicated PayGate
+     * API endpoint api-….paygate.to, or your own API domain), otherwise your own Custom Domain.
+     * The shared api.paygate.to no longer accepts store traffic and is never used: '' means not set up.
      */
     function paygatedotto_api_host($params)
     {
-        $host = isset($params['api_domain']) ? rtrim(str_replace(array('https://', 'http://'), '', trim((string) $params['api_domain'])), '/') : '';
-        if ($host === '' || !preg_match('/^[A-Za-z0-9.-]+$/', $host)) {
-            $host = isset($params['custom_domain']) ? rtrim(str_replace(array('https://', 'http://'), '', trim((string) $params['custom_domain'])), '/') : '';
+        $host = paygatedotto_clean_host(isset($params['api_domain']) ? $params['api_domain'] : '');
+        if (preg_match('/^api-(?:[a-z0-9]{1,34}-)?[0-9a-f]{24}\.paygate\.to$/', $host)) {
+            return $host;
+        }
+        if ($host === '' || paygatedotto_is_paygate_host($host)) {
+            return paygatedotto_checkout_host($params);
         }
         return $host;
     }
@@ -54,14 +89,14 @@ function paygatedottocustom_provider_id($id)
 
 /**
  * PayGate's live provider list (control/provider-status/), read server side through the
- * API host (API Domain, else Custom Domain) and then api.paygate.to if that fails. Not
- * cached, so the settings page always shows the current list, status and minimums.
+ * API host (API Domain, else your own Custom Domain). Not cached, so the settings page
+ * always shows the current list, status and minimums.
  *
  * @return array|false map of provider id => array('name', 'status', 'minimum_amount', 'minimum_currency').
  */
 function paygatedottocustom_fetch_providers($params)
 {
-    $hosts = array_unique(array_filter(array(paygatedotto_api_host($params), 'api.paygate.to')));
+    $hosts = array_filter(array(paygatedotto_api_host($params)));
     foreach ($hosts as $host) {
         if (!preg_match('/^[A-Za-z0-9.-]+$/', $host)) {
             continue;
@@ -301,14 +336,14 @@ function paygatedottocustom_config()
         'custom_domain' => array(
             'FriendlyName' => 'Custom Domain',
             'Type' => 'text',
-			'Default' => 'checkout.paygate.to',
-            'Description' => 'Follow the custom domain guide to use your own domain name for the checkout pages and links.',
+			'Default' => '',
+            'Description' => 'Required. Your own checkout domain, for example checkout.yourdomain.com, connected with the <a href="https://paygate.to/white-label-api-custom-domain-guide/" target="_blank" rel="noopener">custom domain guide</a>. PayGate addresses such as checkout.paygate.to are no longer accepted.',
         ),
         'api_domain' => array(
             'FriendlyName' => 'API Domain',
             'Type' => 'text',
             'Default' => '',
-            'Description' => 'Your dedicated API endpoint from <a href="https://paygate.to/white-label-api-custom-domain-guide/#dedicated-endpoint" target="_blank" rel="noopener">paygate.to</a>, e.g. api-yourshop-1a2b&hellip;.paygate.to, used for wallet, conversion and provider list calls. Leave empty to keep using the Custom Domain above.',
+            'Description' => 'Your free dedicated API endpoint from <a href="https://paygate.to/white-label-api-custom-domain-guide/#dedicated-endpoint" target="_blank" rel="noopener">paygate.to</a>, e.g. api-yourshop-1a2b&hellip;.paygate.to, or your own API domain, used for wallet, conversion and provider list calls. Leave empty only if your Custom Domain above also serves the API. The shared api.paygate.to is no longer accepted.',
         ),
         'wallet_address' => array(
             'FriendlyName' => 'USDC Polygon Wallet Address',
@@ -347,8 +382,30 @@ function paygatedottocustom_config()
 /**
  * Called by WHMCS when the settings are saved: at least one provider must stay ticked.
  */
+if (!function_exists('paygatedotto_validate_domains')) {
+    /**
+     * Settings check: your own checkout domain and an API endpoint (dedicated api-….paygate.to or your
+     * own API domain) are required; the shared PayGate addresses no longer accept store payments.
+     */
+    function paygatedotto_validate_domains($params)
+    {
+        if (paygatedotto_checkout_host($params) === '') {
+            throw new \WHMCS\Exception\Module\InvalidConfiguration('Custom Domain is required: enter your own checkout domain, for example checkout.yourdomain.com. PayGate addresses such as checkout.paygate.to are no longer accepted.');
+        }
+        $apiSetting = isset($params['api_domain']) ? trim((string) $params['api_domain']) : '';
+        $apiHost = paygatedotto_clean_host($apiSetting);
+        if ($apiSetting !== '' && ($apiHost === '' || (paygatedotto_is_paygate_host($apiHost) && !preg_match('/^api-(?:[a-z0-9]{1,34}-)?[0-9a-f]{24}\.paygate\.to$/', $apiHost)))) {
+            throw new \WHMCS\Exception\Module\InvalidConfiguration('API Domain: enter your free dedicated API endpoint (api-yourshop-….paygate.to) or your own API domain, or leave it empty if your Custom Domain also serves the API. The shared api.paygate.to is no longer accepted.');
+        }
+        if (paygatedotto_api_host($params) === '') {
+            throw new \WHMCS\Exception\Module\InvalidConfiguration('API Domain is required: enter your free dedicated API endpoint (api-yourshop-….paygate.to) or your own API domain. The shared api.paygate.to is no longer accepted.');
+        }
+    }
+}
+
 function paygatedottocustom_config_validate($params)
 {
+    paygatedotto_validate_domains($params);
     $ticked = array();
     foreach ($params as $key => $value) {
         if (strpos((string) $key, 'provider_') === 0 && $value === 'on') {
@@ -370,7 +427,7 @@ function paygatedottocustom_config_validate($params)
 function paygatedottocustom_link($params)
 {
     $walletAddress = $params['wallet_address'];
-    $customDomain = rtrim(str_replace(['https://','http://'], '', $params['custom_domain']), '/');
+    $customDomain = paygatedotto_checkout_host($params);
 	$selectedProviders = paygatedottocustom_selected_providers($params);
     $amount = $params['amount'];
     $invoiceId = $params['invoiceid'];
@@ -388,6 +445,9 @@ function paygatedottocustom_link($params)
 
     if (empty($selectedProviders)) {
         return "Error: No payment provider is set up for this payment method yet, please choose another payment method.";
+    }
+    if (paygatedotto_api_host($params) === '' || paygatedotto_checkout_host($params) === '') {
+        return "Error: This payment method is not set up yet. Please choose another payment method or contact us.";
     }
 
 if ($paygatedotto_paygatedottocustom_currency === 'USD') {

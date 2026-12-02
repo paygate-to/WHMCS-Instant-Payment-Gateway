@@ -11,7 +11,7 @@ Instant WHMCS payment gateway to accept credit or debit cards or Google Pay or A
 - **Zero chargebacks**: all payments are final.
 - Multi-provider hosted payment page that picks the best provider for each customer's country, or only the providers you tick from PayGate.to's live provider list (custom provider mode).
 - Payment confirmations signed by PayGate.to and verified by the module: orders are updated automatically.
-- Works with your own checkout domain and a free dedicated API endpoint ([custom domain guide](https://paygate.to/white-label-api-custom-domain-guide/)).
+- Requires your own checkout domain and a free dedicated API endpoint ([custom domain guide](https://paygate.to/white-label-api-custom-domain-guide/)). The shared api.paygate.to and checkout.paygate.to no longer accept store payments.
 - Fees: **1% + provider fees**.
 
 📘 **Step-by-step guide:** [https://paygate.to/instant-payment-gateway/whmcs/](https://paygate.to/instant-payment-gateway/whmcs/)
@@ -52,8 +52,8 @@ Instant WHMCS payment gateway to accept credit or debit cards or Google Pay or A
    |---|---|
    | Display Name (WHMCS) | The name clients see. New installs start with "Credit / Debit Card" |
    | Description | Shown on the invoice above the **Pay Now** button |
-   | Custom Domain | Leave `checkout.paygate.to` unless you use your own domain |
-   | API Domain | Optional: your dedicated API endpoint |
+   | Custom Domain | Required: your own checkout domain, e.g. `checkout.yourdomain.com` |
+   | API Domain | Your free dedicated API endpoint (`api-….paygate.to`) or your own API domain. Required unless your Custom Domain also serves the API |
    | USDC Polygon Wallet Address (required) | Your Polygon address (`0x...`) |
    | Fees Tolerance | How far below the invoice total a payment may be before it is not accepted, default 40% |
    | Payment providers (custom mode) | Tick one or more providers. The list, each provider's status and its minimum are loaded live from PayGate.to every time you open the settings; disabled providers cannot be ticked |
