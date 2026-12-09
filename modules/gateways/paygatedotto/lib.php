@@ -157,21 +157,12 @@ function paygatedotto_cb_fail($status, $message)
 }
 
 /**
- * The payment button as a small GET form instead of a link, so the page WHMCS shows after
- * checkout ("Please wait while you are redirected...") sends the client straight to the
- * payment page. The query values are passed through exactly as they are in $url.
+ * The payment button: a plain link to $url. The URL is used exactly as built, so the
+ * encrypted address_in reaches the payment page as is, never decoded or encoded again.
  */
 function paygatedotto_pay_button($url, $label, $class = 'btn btn-primary')
 {
-    $parts = explode('?', $url, 2);
-    $html = '<form method="get" action="' . htmlspecialchars($parts[0], ENT_QUOTES) . '" rel="noreferrer" style="display:inline;">';
-    if (isset($parts[1]) && $parts[1] !== '') {
-        foreach (explode('&', $parts[1]) as $pair) {
-            $kv = explode('=', $pair, 2);
-            $html .= '<input type="hidden" name="' . htmlspecialchars(rawurldecode($kv[0]), ENT_QUOTES) . '" value="' . htmlspecialchars(isset($kv[1]) ? rawurldecode($kv[1]) : '', ENT_QUOTES) . '">';
-        }
-    }
-    return $html . '<button type="submit" class="' . htmlspecialchars($class, ENT_QUOTES) . '">' . htmlspecialchars($label, ENT_QUOTES) . '</button></form>';
+    return '<a href="' . htmlspecialchars($url, ENT_QUOTES) . '" class="' . htmlspecialchars($class, ENT_QUOTES) . '" rel="noreferrer">' . htmlspecialchars($label, ENT_QUOTES) . '</a>';
 }
 
 /**
