@@ -17,7 +17,7 @@ Instant WHMCS payment gateway to accept credit or debit cards or Google Pay or A
 
 📘 **Step-by-step guide:** [https://paygate.to/instant-payment-gateway/whmcs/](https://paygate.to/instant-payment-gateway/whmcs/)
 
-![Card gateway settings in WHMCS](screenshots/settings.png)
+![Card gateway settings in WHMCS: Custom Domain, API Domain and USDC Polygon Wallet Address](screenshots/settings.png)
 
 ## Requirements
 
@@ -25,6 +25,7 @@ Instant WHMCS payment gateway to accept credit or debit cards or Google Pay or A
 - PHP with cURL and OpenSSL
 - Your WHMCS **System URL** set to your public https address (payment confirmations are sent there)
 - A USDC (Polygon) wallet address
+- A free [dedicated API endpoint](https://paygate.to/white-label-api-custom-domain-guide/#dedicated-endpoint) and your own checkout domain, or the free `workers.dev` address of a Cloudflare worker if you have no domain ([custom domain guide](https://paygate.to/white-label-api-custom-domain-guide/), [no-domain setup](https://paygate.to/white-label-api-custom-domain-guide/#no-domain)).
 
 ## Installation
 
