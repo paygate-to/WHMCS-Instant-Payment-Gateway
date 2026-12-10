@@ -323,7 +323,7 @@ function paygatedottocustom_config()
     return array(
         'FriendlyName' => array(
             'Type' => 'System',
-            'Value' => 'Credit / Debit Card',
+            'Value' => 'PayGate.to Card Custom',
         ),
         'description' => array(
             'FriendlyName' => 'Description',

@@ -47,12 +47,12 @@ Instant WHMCS payment gateway to accept credit or debit cards or Google Pay or A
    ```
 
    Do not upload it into `modules/gateways`, or the files end up one level too deep.
-4. **Activate**: open **Configuration › System Settings › Payment Gateways** and click **Visit Apps & Integrations**. Search for `paygate`, click **PayGate.to Card Hosted** (recommended) and/or **PayGate.to Card Custom**, then **Activate**. In older WHMCS versions use the **All Payment Gateways** tab on the same page (WHMCS 7: **Setup › Payments › Payment Gateways**), where older module versions are listed as `paygatedottohosted` and `paygatedottocustom`.
+4. **Activate**: open **Configuration › System Settings › Payment Gateways** and click **Visit Apps & Integrations**. Search for `paygate`, click **PayGate.to Card Hosted** (recommended) and/or **PayGate.to Card Custom**, then **Activate**. In older WHMCS versions use the **All Payment Gateways** tab on the same page (WHMCS 7: **Setup › Payments › Payment Gateways**) and click **PayGate.to Card Hosted** or **PayGate.to Card Custom** (older module versions are listed as `paygatedottohosted` and `paygatedottocustom`).
 5. **Configure** and click **Save Changes**:
 
    | Field | What to enter |
    |---|---|
-   | Display Name (WHMCS) | The name clients see. New installs start with "Credit / Debit Card" |
+   | Display Name (WHMCS) | The name clients see. New installs start with the module name; change it to, for example, "Credit / Debit Card" |
    | Description | Shown on the invoice above the **Pay Now** button |
    | Custom Domain | Required: your own checkout domain, e.g. `checkout.yourdomain.com` |
    | API Domain | Your free dedicated API endpoint (`api-….paygate.to`) or your own API domain. Required unless your Custom Domain also serves the API |
